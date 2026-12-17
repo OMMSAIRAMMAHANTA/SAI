@@ -369,6 +369,12 @@
             backdrop-filter: blur(6px);
         }
 
+        .rank-badge.ml-badge {
+            color: #a7f3d0;
+            background: rgba(5, 150, 105, 0.42);
+            border-color: rgba(52, 211, 153, 0.42);
+        }
+
         /* Bottom Info Overlay */
         .poster-info {
             position: absolute;
@@ -469,6 +475,34 @@
             letter-spacing: 0.04em;
             line-height: 1.2;
             padding: 0 16px;
+        }
+
+        /* Subtle Preview Toast (Only shown if clicked inside single-file preview sandbox) */
+        .preview-toast {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-16px);
+            background: rgba(8, 12, 22, 0.92);
+            border: 1px solid rgba(0, 234, 255, 0.45);
+            color: #e2e8f0;
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 10px 16px;
+            border-radius: 999px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(10px);
+            z-index: 10001;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            max-width: 90vw;
+            text-align: center;
+        }
+
+        .preview-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
 
         /* Compact Mobile Optimization */
@@ -573,6 +607,9 @@
     <div class="ambient-stage"></div>
     <div class="ambient-glow" id="ambientGlow"></div>
 
+    <!-- PREVIEW SANDBOX TOAST -->
+    <div class="preview-toast" id="previewToast" role="status" aria-live="polite"></div>
+
     <!-- AUDIO ELEMENT -->
     <audio id="bgMusic" loop>
         <source src="dreamss.mp3" type="audio/mpeg">
@@ -609,7 +646,7 @@
         <div class="carousel-viewport" id="carouselViewport" aria-label="Platforms Gallery">
             <div class="carousel-track" id="carouselTrack">
 
-                <!-- 1. StudyVerse 2.0 (First Platform #1) -->
+                <!-- 1. StudyVerse 2.0 (First Platform #01) -->
                 <a href="studyverse.html" class="platform-poster is-active" data-index="0" data-glow="rgba(167, 139, 250, 0.32)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="StudyVerse 2.0 Artwork">
@@ -670,8 +707,70 @@
                     </div>
                 </a>
 
-                <!-- 2. AstraNiti -->
-                <a href="astraniti.html" class="platform-poster is-neighbor" data-index="1" data-glow="rgba(37, 99, 235, 0.28)">
+                <!-- 2. ML & Optimization (Second Platform #02 -> mlot.html) -->
+                <a href="mlot.html" class="platform-poster is-neighbor" data-index="1" data-glow="rgba(16, 185, 129, 0.32)">
+                    <div class="poster-media">
+                        <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="ML and Optimization Techniques Artwork">
+                            <defs>
+                                <radialGradient id="mlotBg" cx="50%" cy="38%" r="74%">
+                                    <stop offset="0%" stop-color="#065f46"/>
+                                    <stop offset="52%" stop-color="#0b1f2e"/>
+                                    <stop offset="100%" stop-color="#03050a"/>
+                                </radialGradient>
+                                <linearGradient id="gdCurve" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#34d399"/>
+                                    <stop offset="50%" stop-color="#00eaff"/>
+                                    <stop offset="100%" stop-color="#a78bfa"/>
+                                </linearGradient>
+                                <filter id="mlotGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="7" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                            </defs>
+                            <rect width="400" height="600" fill="url(#mlotBg)"/>
+                            <!-- Coordinate Grid Lines -->
+                            <g stroke="rgba(52, 211, 153, 0.12)" stroke-width="1.2">
+                                <line x1="72" y1="150" x2="328" y2="150"/>
+                                <line x1="72" y1="210" x2="328" y2="210"/>
+                                <line x1="72" y1="270" x2="328" y2="270"/>
+                                <line x1="72" y1="330" x2="328" y2="330"/>
+                                <line x1="136" y1="120" x2="136" y2="350"/>
+                                <line x1="200" y1="120" x2="200" y2="350"/>
+                                <line x1="264" y1="120" x2="264" y2="350"/>
+                            </g>
+                            <!-- Glowing Gradient Descent Parabola & Step Nodes -->
+                            <g filter="url(#mlotGlow)">
+                                <path d="M 88 148 Q 200 412 312 148" fill="none" stroke="url(#gdCurve)" stroke-width="5.5" stroke-linecap="round"/>
+                                <!-- Regression / Tangent Reference Line -->
+                                <line x1="128" y1="306" x2="272" y2="306" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-dasharray="6 6"/>
+                                <!-- Descent Steps -->
+                                <circle cx="118" cy="204" r="8" fill="#a78bfa"/>
+                                <circle cx="152" cy="252" r="8" fill="#38bdf8"/>
+                                <circle cx="200" cy="280" r="11" fill="#00eaff" stroke="#ffffff" stroke-width="2.5"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="poster-shade"></div>
+                    <div class="poster-top">
+                        <span class="platform-emblem" style="background: #059669;">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </span>
+                        <span class="rank-badge ml-badge">#02</span>
+                    </div>
+                    <div class="poster-info">
+                        <h2 class="poster-title">ML &amp; Optimization</h2>
+                        <div class="poster-tags">
+                            <span class="tag-pill">MLOT</span>
+                            <span class="tag-sub">Videos &bull; PDF</span>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 3. AstraNiti -->
+                <a href="astraniti.html" class="platform-poster" data-index="2" data-glow="rgba(37, 99, 235, 0.28)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="AstraNiti Artwork">
                             <defs>
@@ -714,8 +813,8 @@
                     </div>
                 </a>
 
-                <!-- 3. AstraBill -->
-                <a href="astrabill.html" class="platform-poster" data-index="2" data-glow="rgba(6, 182, 212, 0.28)">
+                <!-- 4. AstraBill -->
+                <a href="astrabill.html" class="platform-poster" data-index="3" data-glow="rgba(6, 182, 212, 0.28)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="AstraBill Artwork">
                             <defs>
@@ -771,8 +870,8 @@
                     </div>
                 </a>
 
-                <!-- 4. Lostt -->
-                <a href="https://www.youtube.com/@Lostt426" target="_blank" rel="noopener noreferrer" class="platform-poster" data-index="3" data-glow="rgba(225, 29, 72, 0.3)">
+                <!-- 5. Lostt -->
+                <a href="https://www.youtube.com/@Lostt426" target="_blank" rel="noopener noreferrer" class="platform-poster" data-index="4" data-glow="rgba(225, 29, 72, 0.3)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Lostt Channel Artwork">
                             <defs>
@@ -812,8 +911,8 @@
                     </div>
                 </a>
 
-                <!-- 5. Student Tools -->
-                <a href="studentools.html" class="platform-poster" data-index="4" data-glow="rgba(139, 92, 246, 0.28)">
+                <!-- 6. Student Tools -->
+                <a href="studentools.html" class="platform-poster" data-index="5" data-glow="rgba(139, 92, 246, 0.28)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Student Tools Artwork">
                             <defs>
@@ -857,8 +956,8 @@
                     </div>
                 </a>
 
-                <!-- 6. Developer Tools -->
-                <a href="developertools.html" class="platform-poster" data-index="5" data-glow="rgba(14, 165, 233, 0.28)">
+                <!-- 7. Developer Tools -->
+                <a href="developertools.html" class="platform-poster" data-index="6" data-glow="rgba(14, 165, 233, 0.28)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Developer Tools Artwork">
                             <defs>
@@ -904,8 +1003,8 @@
                     </div>
                 </a>
 
-                <!-- 7. File Tools -->
-                <a href="filetools.html" class="platform-poster" data-index="6" data-glow="rgba(245, 158, 11, 0.25)">
+                <!-- 8. File Tools -->
+                <a href="filetools.html" class="platform-poster" data-index="7" data-glow="rgba(245, 158, 11, 0.25)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="File Tools Artwork">
                             <defs>
@@ -946,8 +1045,8 @@
                     </div>
                 </a>
 
-                <!-- 8. Privacy Tools -->
-                <a href="privacytools.html" class="platform-poster" data-index="7" data-glow="rgba(16, 185, 129, 0.26)">
+                <!-- 9. Privacy Tools -->
+                <a href="privacytools.html" class="platform-poster" data-index="8" data-glow="rgba(16, 185, 129, 0.26)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Privacy Tools Artwork">
                             <defs>
@@ -992,8 +1091,8 @@
                     </div>
                 </a>
 
-                <!-- 9. AstraGoo (Upcoming) -->
-                <a href="#astragoo" class="platform-poster is-upcoming" data-index="8" data-upcoming="true" data-glow="rgba(100, 116, 139, 0.22)">
+                <!-- 10. AstraGoo (Upcoming) -->
+                <a href="#astragoo" class="platform-poster is-upcoming" data-index="9" data-upcoming="true" data-glow="rgba(100, 116, 139, 0.22)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="AstraGoo Artwork">
                             <defs>
@@ -1029,8 +1128,8 @@
                     </div>
                 </a>
 
-                <!-- 10. Astra Tools (Upcoming) -->
-                <a href="#astratools" class="platform-poster is-upcoming" data-index="9" data-upcoming="true" data-glow="rgba(100, 116, 139, 0.22)">
+                <!-- 11. Astra Tools (Upcoming) -->
+                <a href="#astratools" class="platform-poster is-upcoming" data-index="10" data-upcoming="true" data-glow="rgba(100, 116, 139, 0.22)">
                     <div class="poster-media">
                         <svg viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Astra Tools Artwork">
                             <defs>
@@ -1070,15 +1169,16 @@
         <div class="bottom-dock">
             <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Select Platform">
                 <button class="dot active" data-index="0" aria-label="StudyVerse 2.0"></button>
-                <button class="dot" data-index="1" aria-label="AstraNiti"></button>
-                <button class="dot" data-index="2" aria-label="AstraBill"></button>
-                <button class="dot" data-index="3" aria-label="Lostt"></button>
-                <button class="dot" data-index="4" aria-label="Student Tools"></button>
-                <button class="dot" data-index="5" aria-label="Developer Tools"></button>
-                <button class="dot" data-index="6" aria-label="File Tools"></button>
-                <button class="dot" data-index="7" aria-label="Privacy Tools"></button>
-                <button class="dot" data-index="8" aria-label="AstraGoo"></button>
-                <button class="dot" data-index="9" aria-label="Astra Tools"></button>
+                <button class="dot" data-index="1" aria-label="ML and Optimization"></button>
+                <button class="dot" data-index="2" aria-label="AstraNiti"></button>
+                <button class="dot" data-index="3" aria-label="AstraBill"></button>
+                <button class="dot" data-index="4" aria-label="Lostt"></button>
+                <button class="dot" data-index="5" aria-label="Student Tools"></button>
+                <button class="dot" data-index="6" aria-label="Developer Tools"></button>
+                <button class="dot" data-index="7" aria-label="File Tools"></button>
+                <button class="dot" data-index="8" aria-label="Privacy Tools"></button>
+                <button class="dot" data-index="9" aria-label="AstraGoo"></button>
+                <button class="dot" data-index="10" aria-label="Astra Tools"></button>
             </div>
 
             <footer>&copy; 2026 Omm Sairam Mahanta | AstraGoo Network. All Rights Reserved.</footer>
@@ -1132,6 +1232,17 @@
                     link.style.transitionDelay = '0s';
                 });
             }
+        }
+
+        // Subtle Preview Toast Helper
+        let toastTimer = null;
+        function showPreviewToast(message) {
+            const toast = document.getElementById('previewToast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
         }
 
         // Lightweight Carousel Controller (Defaults to Platform #01: StudyVerse 2.0)
@@ -1324,6 +1435,14 @@
                     centerCard(idx, true);
                 } else if (poster.getAttribute('data-upcoming') === 'true') {
                     e.preventDefault();
+                } else {
+                    const href = poster.getAttribute('href') || '';
+                    const isLocalHtml = href.endsWith('.html') && !href.startsWith('http');
+                    const isPreviewSandbox = window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.location.origin === 'null';
+                    if (isLocalHtml && isPreviewSandbox) {
+                        e.preventDefault();
+                        showPreviewToast(`Linked to "${href}" — opens live when hosted on GitHub Pages.`);
+                    }
                 }
             });
 
