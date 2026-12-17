@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STUDYVERSE 2.0 — Machine Learning &amp; Optimization Techniques</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter + Patrick Hand for authentic handcrafted notebook feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F7F5EF',
+            'paper-deep': '#EDE9DD',
+            navy: '#172554',
+            'pencil-blue': '#5577B8',
+            'soft-purple': '#A78BFA',
+            ink: '#1E293B',
+            'sticky-yellow': '#FEF3C7',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            hand: ['"Patrick Hand"', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --paper: #F7F5EF;
+      --paper-deep: #EDE9DD;
+      --navy: #172554;
+      --pencil-blue: #5577B8;
+      --soft-purple: #A78BFA;
+      --ink: #1E293B;
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, sans-serif;
+      background-image: radial-gradient(rgba(85, 119, 184, 0.17) 1.1px, transparent 1.1px);
+      background-size: 22px 22px;
+      overflow-x: hidden;
+    }
+
+    .ruled-paper {
+      background-color: #FCFBF8;
+      background-image: linear-gradient(to bottom, transparent 31px, rgba(85, 119, 184, 0.14) 32px);
+      background-size: 100% 32px;
+      line-height: 32px;
+    }
+
+    .sketch-card {
+      background-color: #FCFBF8;
+      border: 2px solid var(--navy);
+      border-radius: 14px 20px 16px 18px / 18px 14px 20px 15px;
+      box-shadow: 4px 4px 0px rgba(23, 37, 84, 0.16);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .sketch-card-hover:hover {
+      transform: translate(-1.5px, -2px);
+      box-shadow: 6px 6px 0px rgba(85, 119, 184, 0.28);
+      border-color: var(--pencil-blue);
+    }
+
+    .sticky-note {
+      background-color: #FFFBEB;
+      border: 2px solid rgba(180, 83, 9, 0.45);
+      border-radius: 4px 14px 12px 10px;
+      box-shadow: 3px 3px 0px rgba(180, 83, 9, 0.14);
+    }
+
+    .btn-sketch {
+      border: 2px solid var(--navy);
+      border-radius: 12px 14px 12px 15px;
+      box-shadow: 3px 3px 0px var(--navy);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      font-weight: 600;
+    }
+
+    .btn-sketch:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--navy);
+    }
+
+    .btn-sketch:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--navy);
+    }
+
+    .washi-tape {
+      position: relative;
+    }
+    .washi-tape::before {
+      content: '';
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.6deg);
+      width: 92px;
+      height: 20px;
+      background: rgba(167, 139, 250, 0.34);
+      border: 1px solid rgba(167, 139, 250, 0.52);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .pencil-underline {
+      background-image: linear-gradient(120deg, rgba(167, 139, 250, 0.32) 0%, rgba(85, 119, 184, 0.22) 100%);
+      background-repeat: no-repeat;
+      background-size: 100% 36%;
+      background-position: 0 88%;
+    }
+
+    .notebook-input {
+      background-color: #FFFFFF;
+      border: 2px solid rgba(23, 37, 84, 0.28);
+      border-radius: 10px 12px 10px 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .notebook-input:focus {
+      outline: none;
+      border-color: var(--pencil-blue);
+      box-shadow: 0 0 0 3px rgba(85, 119, 184, 0.18);
+    }
+
+    .sketch-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      border: 2px solid var(--navy);
+      border-radius: 5px 6px 5px 6px;
+      background: #FFFFFF;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+    }
+    .sketch-checkbox:checked {
+      background: #059669;
+      border-color: #064E3B;
+    }
+    .sketch-checkbox:checked::before {
+      content: '';
+      width: 10px;
+      height: 6px;
+      border-left: 2.5px solid #FFFFFF;
+      border-bottom: 2.5px solid #FFFFFF;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    .notebook-code {
+      background-color: #172554;
+      color: #F7F5EF;
+      border: 2px solid #0F172A;
+      border-radius: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    /* Full-Viewport Rotatable Video Cinema */
+    .video-cinema-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(11, 17, 32, 0.98);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .video-cinema-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #000;
+      transition: transform 0.25s ease;
+    }
+    .video-cinema-inner.rot-90 {
+      width: 100vh;
+      width: 100dvh;
+      height: 100vw;
+      transform: rotate(90deg);
+      transform-origin: center center;
+    }
+    .video-cinema-inner.rot-270 {
+      width: 100vh;
+      width: 100dvh;
+      height: 100vw;
+      transform: rotate(-90deg);
+      transform-origin: center center;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+
+    @media print {
+      header, footer, #toastContainer, #rotatedCinemaOverlay, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-ink antialiased selection:bg-soft-purple/30 selection:text-navy">
+
+  <!-- STICKY HEADER -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur border-b-2 border-navy/15 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <a href="#top" class="flex items-center gap-3 group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-navy text-paper flex items-center justify-center border-2 border-navy shadow-[2px_2px_0px_#5577B8] group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18" />
+              <path d="M7 14l4-4 4 3 5-6" />
+              <circle cx="7" cy="14" r="1.5" fill="currentColor" />
+              <circle cx="11" cy="10" r="1.5" fill="currentColor" />
+              <circle cx="15" cy="13" r="1.5" fill="currentColor" />
+              <circle cx="20" cy="7" r="1.5" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-hand text-2xl sm:text-3xl font-bold tracking-wide text-navy leading-none">STUDYVERSE</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-soft-purple/25 text-navy border border-soft-purple">ML &amp; Opt</span>
+            </div>
+            <p class="text-xs text-slate-600 hidden sm:block">Machine Learning &amp; Optimization Techniques</p>
+          </div>
+        </a>
+
+        <!-- Quick Nav & Download PDF -->
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="#lectures" class="px-3 py-1.5 rounded-xl border-2 border-navy/20 bg-white hover:border-pencil-blue text-xs font-semibold text-navy">Videos</a>
+          <a href="#pdf-notes" class="px-3 py-1.5 rounded-xl border-2 border-navy/20 bg-white hover:border-pencil-blue text-xs font-semibold text-navy">PDF Notes</a>
+          <a href="#gd-lab" class="px-3 py-1.5 rounded-xl border-2 border-navy/20 bg-white hover:border-pencil-blue text-xs font-semibold text-navy hidden sm:inline-flex">GD Lab</a>
+          <a href="#quiz-section" class="px-3 py-1.5 rounded-xl border-2 border-navy/20 bg-white hover:border-pencil-blue text-xs font-semibold text-navy hidden md:inline-flex">Quiz</a>
+
+          <!-- Progress Counter -->
+          <div class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border-2 border-navy/20">
+            <span id="headerWatchedText" class="text-xs font-bold text-navy">0 / 5</span>
+            <div class="w-16 h-2 rounded-full bg-paper-deep border border-navy/15 overflow-hidden">
+              <div id="headerProgressBar" class="h-full bg-emerald-600 transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <a href="https://drive.google.com/uc?export=download&id=1nWgiUz0V6SO_zPZmoVHl8DqyHR-j2HKt" target="_blank" rel="noopener noreferrer"
+            class="btn-sketch px-3.5 py-1.5 text-xs bg-navy text-paper flex items-center gap-1.5">
+            <span>↓</span>
+            <span class="hidden sm:inline">Download PDF</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10 space-y-10">
+
+    <!-- HERO SECTION -->
+    <section class="sketch-card washi-tape p-6 sm:p-9 bg-white relative overflow-hidden animate-fade-in">
+      <div class="max-w-3xl space-y-4 relative z-10">
+        <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-soft-purple/20 border border-soft-purple text-xs font-bold text-navy">
+          <span>✦ Hindi (CampusX) + English (StatQuest) • PDF Notes &amp; Direct Download</span>
+        </div>
+
+        <h1 class="font-hand text-4xl sm:text-6xl font-bold text-navy leading-none">
+          Machine Learning &amp; <span class="pencil-underline">Optimization Techniques</span>
+        </h1>
+
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          Master <strong>Simple Linear Regression</strong> (intuition, mathematics, and Python coding from scratch) and <strong>Gradient Descent</strong> (step-by-step single &amp; multivariable optimization). Watch curated Hindi &amp; English lectures with landscape rotation, preview and download the PDF notes directly, and experiment with the live Gradient Descent visualizer.
+        </p>
+
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="#lectures" class="btn-sketch px-5 py-2.5 text-sm bg-navy text-paper">
+            ▶ Start Watching Lectures
+          </a>
+          <a href="#pdf-notes" class="btn-sketch px-5 py-2.5 text-sm bg-soft-purple/30 text-navy">
+            📄 Open PDF Notes
+          </a>
+          <a href="https://drive.google.com/uc?export=download&id=1nWgiUz0V6SO_zPZmoVHl8DqyHR-j2HKt" target="_blank" rel="noopener noreferrer"
+            class="btn-sketch px-5 py-2.5 text-sm bg-emerald-600 text-white border-emerald-900">
+            ↓ Download PDF Notes
+          </a>
+        </div>
+      </div>
+
+      <!-- Hand-drawn Gradient Curve Doodle -->
+      <svg class="hidden lg:block absolute right-8 bottom-4 w-52 h-40 text-pencil-blue/20 pointer-events-none" viewBox="0 0 220 150" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+        <path d="M18 22 Q 110 170 202 24" />
+        <line x1="16" y1="128" x2="204" y2="128" stroke-dasharray="5 5" />
+        <circle cx="46" cy="60" r="6" fill="#A78BFA" />
+        <circle cx="76" cy="88" r="5" fill="#5577B8" />
+        <circle cx="102" cy="100" r="6" fill="#059669" />
+      </svg>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 1: VIDEO LECTURES (HINDI — CAMPUSX & ENGLISH — STATQUEST)
+         ========================================================================= -->
+    <section id="lectures" class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b-2 border-navy/15 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-pencil-blue">Curated Video Lectures</span>
+          <h2 class="font-hand text-3xl sm:text-4xl font-bold text-navy leading-tight">Watch Lectures (Hindi &amp; English)</h2>
+        </div>
+
+        <!-- Language Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button type="button" data-lang-filter="all" class="lang-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 bg-navy text-paper border-navy shadow-[2px_2px_0px_#5577B8]">
+            All Lectures (5)
+          </button>
+          <button type="button" data-lang-filter="Hindi" class="lang-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 bg-white text-navy border-navy/20 hover:border-pencil-blue">
+            Hindi · CampusX
+          </button>
+          <button type="button" data-lang-filter="English" class="lang-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 bg-white text-navy border-navy/20 hover:border-pencil-blue">
+            English · Optimization
+          </button>
+        </div>
+      </div>
+
+      <!-- Full CampusX Playlist Banner -->
+      <div class="sketch-card p-5 bg-amber-50/90 border-amber-500 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[11px] font-bold">
+            🇮🇳 Full Playlist · Hindi (CampusX)
+          </span>
+          <h3 class="font-hand text-2xl font-bold text-navy">100 Days of Machine Learning — Complete Playlist</h3>
+          <p class="text-xs sm:text-sm text-amber-950/85">
+            Access the entire CampusX Machine Learning series directly on YouTube, or embed the playlist below to study sequentially.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="togglePlaylistEmbedBtn" class="btn-sketch px-4 py-2 text-xs bg-white text-navy">
+            ▶ Preview Playlist
+          </button>
+          <a href="https://youtube.com/playlist?list=PLKnIA16_Rmvbr7zKYQuBfsVkjoLcJgxHH" target="_blank" rel="noopener noreferrer"
+            class="btn-sketch px-4 py-2 text-xs bg-navy text-paper">
+            Open Playlist ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Collapsible Playlist Embed -->
+      <div id="playlistEmbedBox" class="hidden sketch-card p-3 bg-white">
+        <div class="aspect-video w-full rounded-xl overflow-hidden border-2 border-navy bg-slate-950">
+          <iframe id="playlistIframe" class="w-full h-full" src="" title="CampusX Full ML Playlist"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+            allowfullscreen></iframe>
+        </div>
+      </div>
+
+      <!-- Dynamic Video Grid -->
+      <div id="videoCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 2: GOOGLE DRIVE PDF NOTES (PREVIEW + DOWNLOAD OPTIONS)
+         ========================================================================= -->
+    <section id="pdf-notes" class="sketch-card washi-tape p-6 sm:p-7 bg-white space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b-2 border-navy/10 pb-4">
+        <div class="space-y-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-pencil-blue">Verified Study Material</span>
+          <h2 class="font-hand text-3xl sm:text-4xl font-bold text-navy leading-tight">PDF Notes — Preview &amp; Download</h2>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Read the complete Google Drive PDF right inside this notebook or download a local copy for offline revision.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button type="button" id="togglePdfViewerBtn" class="btn-sketch px-4 py-2 text-xs bg-soft-purple/30 text-navy">
+            👁 Toggle Inline Viewer
+          </button>
+          <a href="https://drive.google.com/file/d/1nWgiUz0V6SO_zPZmoVHl8DqyHR-j2HKt/view?usp=sharing" target="_blank" rel="noopener noreferrer"
+            class="btn-sketch px-4 py-2 text-xs bg-white text-navy">
+            Open PDF ↗
+          </a>
+          <a href="https://drive.google.com/uc?export=download&id=1nWgiUz0V6SO_zPZmoVHl8DqyHR-j2HKt" target="_blank" rel="noopener noreferrer"
+            class="btn-sketch px-4 py-2 text-xs bg-emerald-600 text-white border-emerald-900">
+            ↓ Direct Download PDF
+          </a>
+        </div>
+      </div>
+
+      <!-- Inline Google Drive Preview -->
+      <div id="pdfViewerContainer" class="space-y-2">
+        <div class="w-full h-[520px] rounded-2xl overflow-hidden border-2 border-navy bg-paper-deep shadow-inner">
+          <iframe
+            src="https://drive.google.com/file/d/1nWgiUz0V6SO_zPZmoVHl8DqyHR-j2HKt/preview"
+            class="w-full h-full"
+            loading="lazy"
+            title="Machine Learning & Optimization Techniques PDF Notes"></iframe>
+        </div>
+        <p class="text-[11px] text-slate-600">
+          Note: If Google Drive displays a permission request, make sure the file sharing setting is set to <strong>"Anyone with the link → Viewer"</strong>, or click <strong>Open PDF ↗</strong> / <strong>Direct Download PDF</strong>.
+        </p>
+      </div>
+
+      <!-- Extra Download Options Row -->
+      <div class="pt-3 border-t-2 border-dashed border-navy/15 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs text-slate-600 font-medium">
+          Want a quick text summary alongside the PDF? Download the structured formula &amp; code notes below:
+        </div>
+        <div class="flex flex-wrap gap-2 no-print">
+          <button type="button" id="downloadMarkdownNotesBtn" class="btn-sketch px-3.5 py-1.5 text-xs bg-paper text-navy">
+            ⬇ Download Summary (.md)
+          </button>
+          <button type="button" id="printPageNotesBtn" class="btn-sketch px-3.5 py-1.5 text-xs bg-white text-navy">
+            🖨️ Print Notebook
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 3: INTERACTIVE GRADIENT DESCENT LAB & RULED FORMULA NOTES
+         ========================================================================= -->
+    <section id="gd-lab" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: Interactive Gradient Descent Visualizer -->
+      <div class="lg:col-span-6 sketch-card p-5 sm:p-6 bg-white space-y-4">
+        <div class="flex items-center justify-between border-b-2 border-navy/10 pb-2.5">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-pencil-blue">Interactive Visualizer</span>
+            <h2 class="font-hand text-3xl font-bold text-navy leading-none">Gradient Descent on J(w) = (w - 3)²</h2>
+          </div>
+          <span id="gdIterBadge" class="px-2.5 py-1 rounded-full bg-paper-deep border border-navy/15 text-xs font-bold text-navy">Step 0</span>
+        </div>
+
+        <canvas id="gdCanvas" class="w-full h-60 rounded-xl border-2 border-navy bg-paper"></canvas>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between text-xs font-semibold text-navy">
+            <label for="lrSlider">Learning Rate (α): <span id="lrValue" class="text-pencil-blue font-bold">0.20</span></label>
+            <span id="gdStatsText" class="text-slate-600">w = -1.50 | Loss = 20.25</span>
+          </div>
+          <input id="lrSlider" type="range" min="0.05" max="1.05" step="0.05" value="0.20" class="w-full accent-navy cursor-pointer" />
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="gdStepBtn" class="btn-sketch px-4 py-2 text-xs bg-navy text-paper">→ Next Step</button>
+            <button type="button" id="gdRunBtn" class="btn-sketch px-4 py-2 text-xs bg-emerald-600 text-white border-emerald-900">▶ Auto Run</button>
+            <button type="button" id="gdResetBtn" class="px-3.5 py-2 rounded-xl border-2 border-navy/20 text-xs font-semibold text-navy hover:bg-paper-deep">Reset</button>
+          </div>
+          <p class="text-[11px] text-slate-600">
+            Try setting <strong>α = 0.20</strong> (smooth convergence), <strong>α = 0.90</strong> (oscillation), or <strong>α = 1.05</strong> (divergence!).
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Ruled Formula & Python From-Scratch Notes -->
+      <div class="lg:col-span-6 sketch-card p-5 sm:p-6 bg-white space-y-4">
+        <div class="flex items-center justify-between border-b-2 border-navy/10 pb-2.5">
+          <h2 class="font-hand text-3xl font-bold text-navy leading-none">Ruled Formula &amp; Code Notes</h2>
+          <button type="button" id="copyPythonBtn" class="px-3 py-1 rounded-lg border border-navy/25 bg-paper text-xs font-bold text-navy hover:border-pencil-blue">
+            📋 Copy Python
+          </button>
+        </div>
+
+        <div class="ruled-paper p-4 rounded-xl border border-navy/15 text-xs sm:text-sm space-y-1">
+          <p><strong>1. Simple Linear Regression Hypothesis:</strong> ŷ = m·x + b</p>
+          <p><strong>2. Closed-Form Slope (OLS):</strong> m = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)²</p>
+          <p><strong>3. Intercept:</strong> b = ȳ − m·x̄</p>
+          <p><strong>4. Mean Squared Error (Cost):</strong> J(m, b) = (1/N) · Σ(yᵢ − (m·xᵢ + b))²</p>
+          <p><strong>5. Gradient Descent Update:</strong> θ := θ − α · (∂J / ∂θ)</p>
+        </div>
+
+        <pre class="notebook-code p-3.5"><code id="pythonScratchCode"># Simple Linear Regression (From Scratch in Python)
+class SimpleLR:
+    def __init__(self):
+        self.m = None
+        self.b = None
+
+    def fit(self, X, y):
+        num = sum((xi - X.mean()) * (yi - y.mean()) for xi, yi in zip(X, y))
+        den = sum((xi - X.mean()) ** 2 for xi in X)
+        self.m = num / den
+        self.b = y.mean() - (self.m * X.mean())
+
+    def predict(self, x):
+        return self.m * x + self.b</code></pre>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 4: QUICK REVISION QUIZ & PERSONAL SCRATCHPAD
+         ========================================================================= -->
+    <section id="quiz-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-7 sketch-card p-5 sm:p-6 bg-white space-y-4">
+        <div class="flex items-center justify-between border-b-2 border-navy/10 pb-2.5">
+          <h2 class="font-hand text-3xl font-bold text-navy leading-none">Quick Concept Quiz</h2>
+          <button type="button" id="resetQuizBtn" class="text-xs font-semibold text-pencil-blue hover:underline">Reset Quiz</button>
+        </div>
+        <div id="quizContainer" class="space-y-4"></div>
+      </div>
+
+      <div class="lg:col-span-5 sketch-card p-5 sm:p-6 bg-white space-y-3">
+        <div class="flex items-center justify-between border-b-2 border-navy/10 pb-2.5">
+          <h2 class="font-hand text-3xl font-bold text-navy leading-none">My Revision Notes</h2>
+          <span id="noteSaveStatus" class="text-[11px] font-bold text-emerald-700">Saved locally</span>
+        </div>
+        <textarea id="personalNotesInput" rows="10"
+          placeholder="Write timestamps from CampusX / StatQuest, doubts, derivations, or exam reminders here..."
+          class="notebook-input w-full p-3.5 text-xs sm:text-sm leading-relaxed"></textarea>
+        <div class="flex justify-end gap-2 no-print">
+          <button type="button" id="copyPersonalNotesBtn" class="btn-sketch px-3.5 py-1.5 text-xs bg-paper text-navy">📋 Copy Notes</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="mt-auto border-t-2 border-navy/10 bg-paper-deep/65 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+      <div class="flex items-center gap-2">
+        <span class="font-hand text-lg text-navy font-bold">STUDYVERSE 2.0</span>
+        <span>·</span>
+        <span>© 2026 Omm Sairam Mahanta. All Rights Reserved.</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="https://youtube.com/playlist?list=PLKnIA16_Rmvbr7zKYQuBfsVkjoLcJgxHH" target="_blank" rel="noopener noreferrer" class="text-pencil-blue hover:underline font-medium">CampusX Playlist ↗</a>
+        <a href="#top" class="text-navy hover:underline font-medium">Back to Top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ROTATABLE FULL-VIEWPORT VIDEO CINEMA (0° / 90° / -90°) -->
+  <div id="rotatedCinemaOverlay" class="hidden video-cinema-overlay">
+    <div id="rotatedCinemaInner" class="video-cinema-inner rot-0">
+      <div class="px-3 py-2 bg-slate-950/90 border-b border-white/15 flex items-center justify-between gap-2 shrink-0 text-white">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-hand text-lg font-bold text-soft-purple shrink-0">STUDYVERSE</span>
+          <span id="rotatedCinemaTitle" class="text-xs text-slate-300 truncate">Watching Lecture</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="cinemaMirrorBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white">
+            ⇄ Mirror
+          </button>
+          <button id="cinemaRotateToggleBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white">
+            🔄 Rotate (0° / 90° / -90°)
+          </button>
+          <button id="cinemaExitBtn" type="button" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">
+            ✕ Exit
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 w-full bg-black relative">
+        <iframe id="rotatedCinemaIframe" class="w-full h-full" src="" title="Lecture Video Player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+          allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'studyverse_ml_optimization_v1';
+      const PDF_FILE_ID = '1nWgiUz0V6SO_zPZmoVHl8DqyHR-j2HKt';
+
+      const LECTURES = [
+        {
+          id: 'UZPfbG0jNec',
+          language: 'Hindi',
+          channel: 'CampusX',
+          topic: 'Simple Linear Regression',
+          title: 'Simple Linear Regression (Code and Intuition)',
+          url: 'https://www.youtube.com/watch?v=UZPfbG0jNec',
+        },
+        {
+          id: 'dXHIDLPKdmA',
+          language: 'Hindi',
+          channel: 'CampusX',
+          topic: 'Simple Linear Regression',
+          title: 'Simple Linear Regression (Maths and Coding from Scratch)',
+          url: 'https://www.youtube.com/watch?v=dXHIDLPKdmA',
+        },
+        {
+          id: 'sDv4f4s2SB8',
+          language: 'English',
+          channel: 'StatQuest',
+          topic: 'Gradient Descent',
+          title: 'Gradient Descent, Step-by-Step',
+          url: 'https://youtu.be/sDv4f4s2SB8',
+        },
+        {
+          id: 'EfsjEOb596Q',
+          language: 'English',
+          channel: 'ML Optimization',
+          topic: 'Gradient Descent',
+          title: 'Gradient Descent for Linear Regression',
+          url: 'https://www.youtube.com/watch?v=EfsjEOb596Q',
+        },
+        {
+          id: 'pLNyKZiIf-Q',
+          language: 'English',
+          channel: 'ML Optimization',
+          topic: 'Multivariable GD',
+          title: 'Gradient Descent with Several Variables',
+          url: 'https://www.youtube.com/watch?v=pLNyKZiIf-Q',
+        },
+      ];
+
+      const QUIZ_DATA = [
+        {
+          q: 'In Gradient Descent (θ := θ − α · ∂J/∂θ), what happens if the learning rate α is set WAY too large?',
+          options: [
+            'It converges faster to the exact minimum',
+            'It may overshoot the minimum and diverge',
+            'The cost function becomes constant',
+            'The slope m becomes zero automatically',
+          ],
+          correct: 1,
+          exp: 'A learning rate that is too large causes steps to jump across the valley, leading to oscillation or divergence.',
+        },
+        {
+          q: 'In Simple Linear Regression (ŷ = m·x + b), which metric does Ordinary Least Squares (OLS) minimize?',
+          options: [
+            'Sum of squared residuals Σ(yᵢ − ŷᵢ)²',
+            'Product of all x values',
+            'Number of training rows',
+            'Maximum absolute x value',
+          ],
+          correct: 0,
+          exp: 'OLS finds the slope m and intercept b that minimize the sum of squared vertical errors between actual yᵢ and predicted ŷᵢ.',
+        },
+        {
+          q: 'Why is Gradient Descent preferred over closed-form OLS when there are thousands of features?',
+          options: [
+            'OLS only works for classification',
+            'Matrix inversion in the normal equation becomes computationally expensive O(n³)',
+            'Gradient Descent requires zero math',
+            'Closed-form OLS cannot compute intercepts',
+          ],
+          correct: 1,
+          exp: 'Gradient Descent scales iteratively with large feature counts and massive datasets where computing (XᵀX)⁻¹ is too slow or memory-heavy.',
+        },
+      ];
+
+      const state = {
+        langFilter: 'all',
+        watched: new Set(),
+        notes: '',
+        quizAnswers: {},
+        cinemaVideoId: '',
+        cinemaRotation: 0,
+        useStandardEmbed: false,
+      };
+
+      function showToast(msg, type = 'info') {
+        const c = document.getElementById('toastContainer');
+        const cls = type === 'success'
+          ? 'bg-emerald-50 border-emerald-700 text-emerald-950'
+          : 'bg-white border-navy text-navy';
+        const div = document.createElement('div');
+        div.className = `pointer-events-auto p-3 rounded-xl border-2 shadow-[3px_3px_0px_rgba(23,37,84,0.2)] text-xs font-semibold animate-fade-in ${cls}`;
+        div.textContent = msg;
+        c.appendChild(div);
+        setTimeout(() => div.remove(), 2800);
+      }
+
+      function copyText(text, okMsg = 'Copied!') {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(okMsg, 'success');
+        } catch {
+          showToast('Could not copy automatically.');
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (Array.isArray(p.watched)) state.watched = new Set(p.watched);
+          if (typeof p.notes === 'string') state.notes = p.notes;
+          if (p.quizAnswers && typeof p.quizAnswers === 'object') state.quizAnswers = p.quizAnswers;
+        } catch {
+          // ignore
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            watched: Array.from(state.watched),
+            notes: state.notes,
+            quizAnswers: state.quizAnswers,
+          }));
+        } catch {
+          // ignore
+        }
+      }
+
+      function updateProgressHeader() {
+        const done = state.watched.size;
+        const total = LECTURES.length;
+        const pct = Math.round((done / total) * 100);
+        document.getElementById('headerWatchedText').textContent = `${done} / ${total}`;
+        document.getElementById('headerProgressBar').style.width = `${pct}%`;
+      }
+
+      function buildEmbedUrl(videoId) {
+        const base = state.useStandardEmbed
+          ? 'https://www.youtube.com/embed/'
+          : 'https://www.youtube-nocookie.com/embed/';
+        return `${base}${encodeURIComponent(videoId)}?rel=0&modestbranding=1&playsinline=1&autoplay=1`;
+      }
+
+      function openCinema(videoId, title, forceRotate = false) {
+        state.cinemaVideoId = videoId;
+        state.cinemaRotation = forceRotate && window.innerWidth < window.innerHeight ? 90 : 0;
+        document.getElementById('rotatedCinemaTitle').textContent = title;
+        applyCinemaRotation();
+        document.getElementById('rotatedCinemaIframe').src = buildEmbedUrl(videoId);
+        document.getElementById('rotatedCinemaOverlay').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function applyCinemaRotation() {
+        const inner = document.getElementById('rotatedCinemaInner');
+        inner.classList.remove('rot-90', 'rot-270');
+        if (state.cinemaRotation === 90) inner.classList.add('rot-90');
+        else if (state.cinemaRotation === 270) inner.classList.add('rot-270');
+      }
+
+      function closeCinema() {
+        document.getElementById('rotatedCinemaIframe').src = '';
+        document.getElementById('rotatedCinemaOverlay').classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      function renderVideos() {
+        const grid = document.getElementById('videoCardsGrid');
+        const list = LECTURES.filter(v => state.langFilter === 'all' || v.language === state.langFilter);
+
+        grid.innerHTML = list.map(v => {
+          const isWatched = state.watched.has(v.id);
+          const badgeCls = v.language === 'Hindi'
+            ? 'bg-amber-100 text-amber-950 border-amber-400'
+            : 'bg-sky-100 text-sky-950 border-sky-400';
+
+          return `
+            <article class="sketch-card sketch-card-hover p-4 bg-white flex flex-col justify-between gap-3 ${isWatched ? 'border-emerald-700' : ''}">
+              <div class="space-y-2.5">
+                <div class="relative aspect-video rounded-xl overflow-hidden border-2 border-navy bg-slate-900 group cursor-pointer" data-watch="${v.id}">
+                  <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}" loading="lazy"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <div class="absolute inset-0 bg-navy/35 flex items-center justify-center">
+                    <span class="w-12 h-12 rounded-full bg-navy/90 text-paper border-2 border-paper flex items-center justify-center text-lg shadow-lg group-hover:scale-110 transition-transform">▶</span>
+                  </div>
+                  <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full border text-[10px] font-bold ${badgeCls}">
+                    ${v.language} · ${v.channel}
+                  </span>
+                </div>
+
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wide text-pencil-blue">${v.topic}</div>
+                    <h3 class="font-bold text-navy text-sm leading-snug mt-0.5">${v.title}</h3>
+                  </div>
+                  <label class="flex items-center gap-1 cursor-pointer shrink-0 pt-0.5" title="Mark watched">
+                    <input type="checkbox" class="sketch-checkbox" data-toggle-watch="${v.id}" ${isWatched ? 'checked' : ''} />
+                  </label>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-navy/10">
+                <button type="button" data-watch="${v.id}" class="btn-sketch flex-1 py-1.5 text-xs bg-navy text-paper">▶ Watch</button>
+                <button type="button" data-rotate-watch="${v.id}" class="btn-sketch px-3 py-1.5 text-xs bg-soft-purple/30 text-navy">🔄 Rotate</button>
+                <a href="${v.url}" target="_blank" rel="noopener noreferrer"
+                  class="px-2.5 py-1.5 rounded-xl border-2 border-navy/20 text-xs font-semibold text-pencil-blue hover:underline">↗</a>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-watch]').forEach(el => {
+          el.addEventListener('click', () => {
+            const vid = LECTURES.find(x => x.id === el.dataset.watch);
+            if (vid) openCinema(vid.id, vid.title, false);
+          });
+        });
+
+        grid.querySelectorAll('[data-rotate-watch]').forEach(el => {
+          el.addEventListener('click', () => {
+            const vid = LECTURES.find(x => x.id === el.dataset.rotateWatch);
+            if (vid) openCinema(vid.id, vid.title, true);
+          });
+        });
+
+        grid.querySelectorAll('[data-toggle-watch]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            if (cb.checked) state.watched.add(cb.dataset.toggleWatch);
+            else state.watched.delete(cb.dataset.toggleWatch);
+            saveState();
+            updateProgressHeader();
+            renderVideos();
+          });
+        });
+      }
+
+      function renderQuiz() {
+        const container = document.getElementById('quizContainer');
+        container.innerHTML = QUIZ_DATA.map((item, qIdx) => {
+          const picked = state.quizAnswers[qIdx];
+          return `
+            <div class="p-4 rounded-xl bg-paper border-2 border-navy/15 space-y-2.5">
+              <div class="font-bold text-navy text-sm">Q${qIdx + 1}. ${item.q}</div>
+              <div class="space-y-1.5">
+                ${item.options.map((opt, optIdx) => {
+                  let cls = 'bg-white border-navy/20 text-navy hover:border-pencil-blue';
+                  if (picked !== undefined) {
+                    if (optIdx === item.correct) cls = 'bg-emerald-50 border-emerald-600 text-emerald-950 font-semibold';
+                    else if (optIdx === picked) cls = 'bg-rose-50 border-rose-600 text-rose-950';
+                  }
+                  return `
+                    <button type="button" data-qpick="${qIdx}|${optIdx}"
+                      class="w-full text-left px-3 py-2 rounded-lg border-2 text-xs sm:text-sm transition-colors ${cls}">
+                      <strong>${String.fromCharCode(65 + optIdx)}.</strong> ${opt}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              ${picked !== undefined ? `
+                <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950">
+                  <strong>Explanation:</strong> ${item.exp}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-qpick]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [qIdx, optIdx] = btn.dataset.qpick.split('|').map(Number);
+            state.quizAnswers[qIdx] = optIdx;
+            saveState();
+            renderQuiz();
+          });
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         INTERACTIVE GRADIENT DESCENT CANVAS: J(w) = (w - 3)^2
+         ----------------------------------------------------------------------- */
+      const gd = {
+        w: -1.5,
+        lr: 0.2,
+        step: 0,
+        trail: [-1.5],
+        timer: null,
+      };
+
+      function cost(w) { return (w - 3) * (w - 3); }
+      function grad(w) { return 2 * (w - 3); }
+
+      function drawGdCanvas() {
+        const canvas = document.getElementById('gdCanvas');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(200, Math.floor(rect.height * dpr));
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width || 300;
+        const H = rect.height || 240;
+        const pad = 28;
+        const wMin = -2, wMax = 8, jMax = 26;
+
+        const xOf = w => pad + ((w - wMin) / (wMax - wMin)) * (W - 2 * pad);
+        const yOf = j => H - pad - (Math.min(j, jMax) / jMax) * (H - 2 * pad);
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Axes
+        ctx.strokeStyle = 'rgba(23, 37, 84, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad, H - pad);
+        ctx.lineTo(W - pad, H - pad);
+        ctx.stroke();
+
+        // Parabola curve
+        ctx.strokeStyle = '#172554';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let w = wMin; w <= wMax; w += 0.1) {
+          const x = xOf(w), y = yOf(cost(w));
+          if (w === wMin) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Global minimum marker at w=3
+        ctx.fillStyle = '#059669';
+        ctx.beginPath();
+        ctx.arc(xOf(3), yOf(0), 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Trail steps
+        ctx.strokeStyle = 'rgba(85, 119, 184, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        gd.trail.forEach((wt, i) => {
+          const x = xOf(wt), y = yOf(cost(wt));
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Current ball
+        ctx.fillStyle = '#A78BFA';
+        ctx.strokeStyle = '#172554';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(xOf(gd.w), yOf(cost(gd.w)), 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        document.getElementById('gdIterBadge').textContent = `Step ${gd.step}`;
+        document.getElementById('gdStatsText').textContent = `w = ${gd.w.toFixed(2)} | Loss = ${cost(gd.w).toFixed(2)}`;
+      }
+
+      function stepGd() {
+        gd.w = gd.w - gd.lr * grad(gd.w);
+        gd.step += 1;
+        gd.trail.push(gd.w);
+        if (gd.trail.length > 25) gd.trail.shift();
+        drawGdCanvas();
+      }
+
+      function resetGd() {
+        clearInterval(gd.timer);
+        gd.timer = null;
+        gd.w = -1.5;
+        gd.step = 0;
+        gd.trail = [-1.5];
+        document.getElementById('gdRunBtn').textContent = '▶ Auto Run';
+        drawGdCanvas();
+      }
+
+      function downloadSummaryMarkdown() {
+        const md = [
+          '# Machine Learning & Optimization Techniques — Study Notes',
+          '',
+          '## PDF Notes',
+          `- View: https://drive.google.com/file/d/${PDF_FILE_ID}/view?usp=sharing`,
+          `- Direct Download: https://drive.google.com/uc?export=download&id=${PDF_FILE_ID}`,
+          '',
+          '## Hindi Lectures (CampusX)',
+          '- Full Playlist: https://youtube.com/playlist?list=PLKnIA16_Rmvbr7zKYQuBfsVkjoLcJgxHH',
+          '- Simple Linear Regression (Code & Intuition): https://www.youtube.com/watch?v=UZPfbG0jNec',
+          '- Simple Linear Regression (Maths & Coding from Scratch): https://www.youtube.com/watch?v=dXHIDLPKdmA',
+          '',
+          '## English Lectures',
+          '- StatQuest, Gradient Descent, Step-by-Step: https://youtu.be/sDv4f4s2SB8',
+          '- Gradient Descent for Linear Regression: https://www.youtube.com/watch?v=EfsjEOb596Q',
+          '- Gradient Descent with Several Variables: https://www.youtube.com/watch?v=pLNyKZiIf-Q',
+          '',
+          '## Key Formulas',
+          '- Hypothesis: y_hat = m*x + b',
+          '- OLS Slope: m = sum((x_i - x_bar)*(y_i - y_bar)) / sum((x_i - x_bar)^2)',
+          '- Intercept: b = y_bar - m*x_bar',
+          '- MSE Cost: J(m, b) = (1/N) * sum((y_i - y_hat_i)^2)',
+          '- Gradient Descent Update: theta := theta - alpha * dJ/dtheta',
+        ].join('\n');
+
+        const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ml-optimization-study-notes.md';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded ml-optimization-study-notes.md!', 'success');
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        updateProgressHeader();
+        renderVideos();
+        renderQuiz();
+        drawGdCanvas();
+
+        const notesArea = document.getElementById('personalNotesInput');
+        notesArea.value = state.notes;
+        notesArea.addEventListener('input', () => {
+          state.notes = notesArea.value;
+          saveState();
+          document.getElementById('noteSaveStatus').textContent = 'Saved ✓';
+        });
+
+        document.querySelectorAll('.lang-pill').forEach(pill => {
+          pill.addEventListener('click', () => {
+            state.langFilter = pill.dataset.langFilter;
+            document.querySelectorAll('.lang-pill').forEach(p => {
+              const active = p.dataset.langFilter === state.langFilter;
+              p.className = `lang-pill px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 ${
+                active ? 'bg-navy text-paper border-navy shadow-[2px_2px_0px_#5577B8]' : 'bg-white text-navy border-navy/20 hover:border-pencil-blue'
+              }`;
+            });
+            renderVideos();
+          });
+        });
+
+        document.getElementById('togglePlaylistEmbedBtn').addEventListener('click', () => {
+          const box = document.getElementById('playlistEmbedBox');
+          const iframe = document.getElementById('playlistIframe');
+          box.classList.toggle('hidden');
+          if (!box.classList.contains('hidden') && !iframe.src) {
+            iframe.src = 'https://www.youtube-nocookie.com/embed/videoseries?list=PLKnIA16_Rmvbr7zKYQuBfsVkjoLcJgxHH';
+          }
+        });
+
+        document.getElementById('togglePdfViewerBtn').addEventListener('click', () => {
+          document.getElementById('pdfViewerContainer').classList.toggle('hidden');
+        });
+
+        document.getElementById('downloadMarkdownNotesBtn').addEventListener('click', downloadSummaryMarkdown);
+        document.getElementById('printPageNotesBtn').addEventListener('click', () => window.print());
+        document.getElementById('copyPythonBtn').addEventListener('click', () => {
+          copyText(document.getElementById('pythonScratchCode').textContent, 'Copied Python code!');
+        });
+        document.getElementById('copyPersonalNotesBtn').addEventListener('click', () => {
+          copyText(notesArea.value, 'Copied personal notes!');
+        });
+
+        document.getElementById('resetQuizBtn').addEventListener('click', () => {
+          state.quizAnswers = {};
+          saveState();
+          renderQuiz();
+        });
+
+        document.getElementById('lrSlider').addEventListener('input', e => {
+          gd.lr = Number(e.target.value);
+          document.getElementById('lrValue').textContent = gd.lr.toFixed(2);
+        });
+        document.getElementById('gdStepBtn').addEventListener('click', stepGd);
+        document.getElementById('gdRunBtn').addEventListener('click', () => {
+          if (gd.timer) {
+            clearInterval(gd.timer);
+            gd.timer = null;
+            document.getElementById('gdRunBtn').textContent = '▶ Auto Run';
+          } else {
+            document.getElementById('gdRunBtn').textContent = '⏸ Pause';
+            gd.timer = setInterval(() => {
+              if (gd.step >= 20) {
+                clearInterval(gd.timer);
+                gd.timer = null;
+                document.getElementById('gdRunBtn').textContent = '▶ Auto Run';
+                return;
+              }
+              stepGd();
+            }, 420);
+          }
+        });
+        document.getElementById('gdResetBtn').addEventListener('click', resetGd);
+
+        document.getElementById('cinemaExitBtn').addEventListener('click', closeCinema);
+        document.getElementById('cinemaRotateToggleBtn').addEventListener('click', () => {
+          state.cinemaRotation = state.cinemaRotation === 0 ? 90 : state.cinemaRotation === 90 ? 270 : 0;
+          applyCinemaRotation();
+        });
+        document.getElementById('cinemaMirrorBtn').addEventListener('click', () => {
+          state.useStandardEmbed = !state.useStandardEmbed;
+          if (state.cinemaVideoId) {
+            document.getElementById('rotatedCinemaIframe').src = buildEmbedUrl(state.cinemaVideoId);
+          }
+          showToast(state.useStandardEmbed ? 'Switched to standard YouTube embed.' : 'Switched to privacy-enhanced embed.');
+        });
+
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && !document.getElementById('rotatedCinemaOverlay').classList.contains('hidden')) {
+            closeCinema();
+          }
+        });
+
+        window.addEventListener('resize', drawGdCanvas);
+      });
+    })();
+  </script>
+</body>
+</html>
